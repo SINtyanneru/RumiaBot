@@ -35,6 +35,8 @@ public class Main {
 
 		System.out.println("るみさんBOT BaseSystem");
 
+		DB.init();
+
 		rumiabot = new RumiaBot();
 		rumina = new Rumina();
 		ai = new 藍();

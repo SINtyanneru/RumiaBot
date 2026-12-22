@@ -48,6 +48,12 @@ public class Config {
 		Misskey.host = (String)config.get("MISSKEY.DOMAIN");
 		Misskey.token = (String)config.get("MISSKEY.TOKEN");
 		Misskey.admin_token = (String)config.get("MISSKEY.ADMINTOKEN");
+
+		SQL.host = (String)config.get("SQL.HOST");
+		if (config.get("SQL.PORT") != null) SQL.port = String.valueOf(config.get("SQL.PORT"));
+		SQL.db = (String)config.get("SQL.DB");
+		SQL.user = (String)config.get("SQL.USER");
+		SQL.password = (String)config.get("SQL.PASSWORD");
 	}
 
 	public class Discord {
@@ -58,6 +64,14 @@ public class Config {
 		public static String host = null;
 		public static String client = null;
 		public static String token = null;
+	}
+
+	public class SQL {
+		public static String host = null;
+		public static String port = "3306";
+		public static String db = null;
+		public static String user = null;
+		public static String password = null;
 	}
 
 	public class Misskey {

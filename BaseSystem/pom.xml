@@ -35,6 +35,11 @@
 		<!--RSDF-->
 		<dependency>
 			<groupId>su.rumishistem</groupId>
+			<artifactId>rumi_java_sql</artifactId>
+			<version>4.14</version>
+		</dependency>
+		<dependency>
+			<groupId>su.rumishistem</groupId>
 			<artifactId>rsdf-java</artifactId>
 			<version>2.2.1</version>
 		</dependency>
