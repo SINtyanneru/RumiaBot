@@ -81,9 +81,11 @@ public class Ishitegawa {
 					next_schedule();
 				}
 			}
-		}, delay, TimeUnit.SECONDS);
+		}, delay, TimeUnit.MILLISECONDS);
 	}
 
+	//次の実行までのミリ秒。秒単位で切り捨てると最大1秒早く実行され、
+	//取得失敗時に同じ枠（毎時0分/30分の10秒）を繰り返して失敗ノートを連投してしまう
 	private static long calc_delay() {
 		LocalDateTime now = LocalDateTime.now();
 		int min = now.getMinute();
@@ -92,12 +94,12 @@ public class Ishitegawa {
 		for (int m:UPDATE_MIN) {
 			if (min < m || (min == m && sec < 10)) {
 				LocalDateTime target = now.withMinute(m).withSecond(10).withNano(0);
-				return ChronoUnit.SECONDS.between(now, target);
+				return ChronoUnit.MILLIS.between(now, target) + 1;
 			}
 		}
 
 		LocalDateTime target = now.plusHours(1).withMinute(0).withSecond(10).withNano(0);
-		return ChronoUnit.SECONDS.between(now, target);
+		return ChronoUnit.MILLIS.between(now, target) + 1;
 	}
 
 	private static void note(String text) {
