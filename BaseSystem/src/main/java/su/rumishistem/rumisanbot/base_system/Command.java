@@ -261,4 +261,58 @@ public class Command {
 		stdout.println(sb.toString());
 		stdout.flush();
 	}
+
+	public static void fluxer_send_message(String guild_id, String channel_id, String text) {
+		StringBuilder sb = new StringBuilder();
+		sb.append("/FLUXER MESSAGE SEND");
+
+		sb.append(" ");
+		sb.append(guild_id);
+		sb.append(" ");
+		sb.append(channel_id);
+		sb.append(" ");
+		sb.append(Base64.getEncoder().encodeToString(text.getBytes(StandardCharsets.UTF_8)));
+		sb.append(" ");
+		sb.append("null");
+		sb.append(" <"+UUID.randomUUID().toString()+">");
+
+		stdout.println(sb.toString());
+		stdout.flush();
+	}
+
+	public static void fluxer_reply_message(String guild_id, String channel_id, String reply_target, String text) {
+		StringBuilder sb = new StringBuilder();
+		sb.append("/FLUXER MESSAGE SEND");
+
+		sb.append(" ");
+		sb.append(guild_id);
+		sb.append(" ");
+		sb.append(channel_id);
+		sb.append(" ");
+		sb.append(Base64.getEncoder().encodeToString(text.getBytes(StandardCharsets.UTF_8)));
+		sb.append(" ");
+		sb.append(reply_target);
+		sb.append(" <"+UUID.randomUUID().toString()+">");
+
+		stdout.println(sb.toString());
+		stdout.flush();
+	}
+
+	public static void fluxer_reaction(String guild_id, String channel_id, String message_id, String emoji) {
+		StringBuilder sb = new StringBuilder();
+		sb.append("/FLUXER MESSAGE REACTION");
+
+		sb.append(" ");
+		sb.append(guild_id);
+		sb.append(" ");
+		sb.append(channel_id);
+		sb.append(" ");
+		sb.append(message_id);
+		sb.append(" ");
+		sb.append(Base64.getEncoder().encodeToString(emoji.getBytes(StandardCharsets.UTF_8)));
+		sb.append(" <"+UUID.randomUUID().toString()+">");
+
+		stdout.println(sb.toString());
+		stdout.flush();
+	}
 }

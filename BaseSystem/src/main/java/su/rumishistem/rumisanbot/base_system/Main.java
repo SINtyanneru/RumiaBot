@@ -141,6 +141,21 @@ public class Main {
 								Command.misskey_block_user(user_id);
 								break;
 							}
+
+							case "NOTE_DELETE": {
+								System.out.println("Misskeyノート削除: " + event_data.get("NOTE_ID"));
+								break;
+							}
+
+							case "NOTE_REACTION_ADD": {
+								System.out.println("Misskeyリアクション追加: " + event_data.get("NOTE_ID") + " / " + event_data.get("EMOJI") + " / " + event_data.get("USER_ID"));
+								break;
+							}
+
+							case "NOTE_REACTION_REMOVE": {
+								System.out.println("Misskeyリアクション削除: " + event_data.get("NOTE_ID") + " / " + event_data.get("EMOJI") + " / " + event_data.get("USER_ID"));
+								break;
+							}
 						}
 						break;
 					}
@@ -181,6 +196,26 @@ public class Main {
 										user_icon
 									)
 								));
+								break;
+							}
+
+							case "MESSAGE_UPDATE": {
+								System.out.println("Discordメッセージ編集: " + event_data.get("MESSAGE_ID") + " / " + event_data.get("MESSAGE_TEXT"));
+								break;
+							}
+
+							case "MESSAGE_DELETE": {
+								System.out.println("Discordメッセージ削除: " + event_data.get("MESSAGE_ID"));
+								break;
+							}
+
+							case "MESSAGE_REACTION_ADD": {
+								System.out.println("Discordリアクション追加: " + event_data.get("MESSAGE_ID") + " / " + event_data.get("EMOJI") + " / " + event_data.get("USER_ID"));
+								break;
+							}
+
+							case "MESSAGE_REACTION_REMOVE": {
+								System.out.println("Discordリアクション削除: " + event_data.get("MESSAGE_ID") + " / " + event_data.get("EMOJI") + " / " + event_data.get("USER_ID"));
 								break;
 							}
 
@@ -300,7 +335,28 @@ public class Main {
 								));
 								break;
 							}
+
+							case "MESSAGE_UPDATE": {
+								System.out.println("Fluxerメッセージ編集: " + event_data.get("MESSAGE_ID") + " / " + event_data.get("MESSAGE_TEXT"));
+								break;
+							}
+
+							case "MESSAGE_DELETE": {
+								System.out.println("Fluxerメッセージ削除: " + event_data.get("MESSAGE_ID"));
+								break;
+							}
+
+							case "MESSAGE_REACTION_ADD": {
+								System.out.println("Fluxerリアクション追加: " + event_data.get("MESSAGE_ID") + " / " + event_data.get("EMOJI") + " / " + event_data.get("USER_ID"));
+								break;
+							}
+
+							case "MESSAGE_REACTION_REMOVE": {
+								System.out.println("Fluxerリアクション削除: " + event_data.get("MESSAGE_ID") + " / " + event_data.get("EMOJI") + " / " + event_data.get("USER_ID"));
+								break;
+							}
 						}
+						break;
 					}
 				}
 			}

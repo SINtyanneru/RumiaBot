@@ -3,6 +3,8 @@ package su.rumishistem.rumisanbot.Misskey;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.*;
 import com.fasterxml.jackson.databind.*;
 import okhttp3.*;
@@ -19,6 +21,18 @@ public class MisskeyBot {
 	private final OkHttpClient http_client = new OkHttpClient.Builder().readTimeout(0, TimeUnit.MILLISECONDS).build();
 	private WebSocket ws;
 	private WebSocket admin_ws;
+
+	//削除・リアクション検知用にcaptureしているノートID（古い物から捨てる）
+	private final Map<String, Boolean> captured_note_map = new LinkedHashMap<String, Boolean>() {
+		@Override
+		protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
+			if (size() > 500) {
+				if (ws != null) ws.send("{\"type\":\"unsubNote\",\"body\":{\"id\":\"" + eldest.getKey() + "\"}}");
+				return true;
+			}
+			return false;
+		}
+	};
 
 	private final String host;
 	private final String token;
@@ -72,6 +86,15 @@ public class MisskeyBot {
 		Bot.misskey_ready = true;
 	}
 
+	//ノートをcaptureして削除・リアクションを検知できるようにする
+	private void capture_note(String note_id) {
+		synchronized (captured_note_map) {
+			if (captured_note_map.containsKey(note_id)) return;
+			captured_note_map.put(note_id, true);
+		}
+		if (ws != null) ws.send("{\"type\":\"subNote\",\"body\":{\"id\":\"" + note_id + "\"}}");
+	}
+
 	private void ws_connect() {
 		Request request = new Request.Builder().url("wss://"+host+"/streaming?i=" + URLEncoder.encode(token, StandardCharsets.UTF_8)).build();
 		ws = http_client.newWebSocket(request, new WebSocketListener() {
@@ -83,6 +106,13 @@ public class MisskeyBot {
 				s.send("{\"type\":\"connect\",\"body\":{\"channel\":\"homeTimeline\",\"id\":\""+STREAM_CHANNNEL_TL+"\",\"params\":{\"withRenotes\":true,\"withReplies\":true}}}");
 				s.send("{\"type\":\"connect\",\"body\":{\"channel\":\"localTimeline\",\"id\":\""+STREAM_CHANNNEL_LOCAL_TL+"\",\"params\":{\"withRenotes\":true,\"withReplies\":true}}}");
 
+				//再接続時はcaptureし直す
+				synchronized (captured_note_map) {
+					for (String note_id:captured_note_map.keySet()) {
+						s.send("{\"type\":\"subNote\",\"body\":{\"id\":\"" + note_id + "\"}}");
+					}
+				}
+
 				Main.logger.print(SeverityLevel.Notice, "MisskeyのWebSocketへ接続しました。");
 			}
 
@@ -92,12 +122,40 @@ public class MisskeyBot {
 				try {
 					JsonNode body = new ObjectMapper().readTree(text);
 
+					if (body.get("type").asText().equals("noteUpdated")) {
+						JsonNode data = body.get("body");
+						String note_id = data.get("id").asText();
+						String update_type = data.get("type").asText();
+						if (update_type.equals("deleted")) {
+							synchronized (captured_note_map) {
+								captured_note_map.remove(note_id);
+							}
+							BaseSystem.send_event("MISSKEY", "NOTE_DELETE", new HashMap<>(){{
+								put("NOTE_ID", note_id);
+							}});
+						} else if (update_type.equals("reacted")) {
+							BaseSystem.send_event("MISSKEY", "NOTE_REACTION_ADD", new HashMap<>(){{
+								put("NOTE_ID", note_id);
+								put("EMOJI", data.get("body").get("reaction").asText());
+								put("USER_ID", data.get("body").get("userId").asText());
+							}});
+						} else if (update_type.equals("unreacted")) {
+							BaseSystem.send_event("MISSKEY", "NOTE_REACTION_REMOVE", new HashMap<>(){{
+								put("NOTE_ID", note_id);
+								put("EMOJI", data.get("body").get("reaction").asText());
+								put("USER_ID", data.get("body").get("userId").asText());
+							}});
+						}
+						return;
+					}
+
 					if (body.get("type").asText().equals("channel")) {
 						JsonNode data = body.get("body");
 						switch (Integer.parseInt(data.get("id").asText())) {
 							case STREAM_CHANNNEL_MAIN: {
 								if (data.get("type").asText().equals("mention")) {
 									JsonNode note = data.get("body");
+									capture_note(note.get("id").asText());
 									BaseSystem.send_event("MISSKEY", "MENTION", new HashMap<>(){{
 										put("NOTE_ID", note.get("id").asText());
 										put("NOTE_TEXT", note.get("text").asText());
@@ -148,6 +206,7 @@ public class MisskeyBot {
 							case STREAM_CHANNNEL_TL: {
 								if (data.get("type").asText().equals("note")) {
 									JsonNode note = data.get("body");
+									capture_note(note.get("id").asText());
 									BaseSystem.send_event("MISSKEY", "NOTE", new HashMap<>(){{
 										put("NOTE_ID", note.get("id").asText());
 										put("NOTE_TEXT", note.get("text").asText());
@@ -172,6 +231,7 @@ public class MisskeyBot {
 							case STREAM_CHANNNEL_LOCAL_TL: {
 								if (data.get("type").asText().equals("note")) {
 									JsonNode note = data.get("body");
+									capture_note(note.get("id").asText());
 									BaseSystem.send_event("MISSKEY", "LOCAL_NOTE", new HashMap<>(){{
 										put("NOTE_ID", note.get("id").asText());
 										put("NOTE_TEXT", note.get("text").asText());

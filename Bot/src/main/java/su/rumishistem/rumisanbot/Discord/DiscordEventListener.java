@@ -4,7 +4,11 @@ import java.util.*;
 import net.dv8tion.jda.api.events.guild.*;
 import net.dv8tion.jda.api.events.guild.member.*;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.events.message.MessageDeleteEvent;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
+import net.dv8tion.jda.api.events.message.MessageUpdateEvent;
+import net.dv8tion.jda.api.events.message.react.MessageReactionAddEvent;
+import net.dv8tion.jda.api.events.message.react.MessageReactionRemoveEvent;
 import net.dv8tion.jda.api.events.session.ReadyEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 import net.dv8tion.jda.api.interactions.commands.*;
@@ -97,6 +101,72 @@ public class DiscordEventListener extends ListenerAdapter{
 
 				put("MESSAGE_ID", e.getMessage().getId());
 				put("MESSAGE_TEXT", e.getMessage().getContentRaw());
+			}});
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		}
+	}
+
+	//メッセージ編集
+	@Override
+	public void onMessageUpdate(MessageUpdateEvent e) {
+		try {
+			String guild_id = (e.getGuild() == null) ? "" : e.getGuild().getId();
+			BaseSystem.send_event("DISCORD", "MESSAGE_UPDATE", new HashMap<String, Object>(){{
+				put("GUILD_ID", guild_id);
+				put("CHANNEL_ID", e.getChannel().getId());
+				put("MESSAGE_ID", e.getMessageId());
+				put("MESSAGE_TEXT", e.getMessage().getContentRaw());
+				put("USER_ID", e.getAuthor().getId());
+			}});
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		}
+	}
+
+	//メッセージ削除
+	@Override
+	public void onMessageDelete(MessageDeleteEvent e) {
+		try {
+			String guild_id = (e.getGuild() == null) ? "" : e.getGuild().getId();
+			BaseSystem.send_event("DISCORD", "MESSAGE_DELETE", new HashMap<String, Object>(){{
+				put("GUILD_ID", guild_id);
+				put("CHANNEL_ID", e.getChannel().getId());
+				put("MESSAGE_ID", e.getMessageId());
+			}});
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		}
+	}
+
+	//リアクション追加
+	@Override
+	public void onMessageReactionAdd(MessageReactionAddEvent e) {
+		try {
+			String guild_id = (e.getGuild() == null) ? "" : e.getGuild().getId();
+			BaseSystem.send_event("DISCORD", "MESSAGE_REACTION_ADD", new HashMap<String, Object>(){{
+				put("GUILD_ID", guild_id);
+				put("CHANNEL_ID", e.getChannel().getId());
+				put("MESSAGE_ID", e.getMessageId());
+				put("USER_ID", e.getUserId());
+				put("EMOJI", e.getEmoji().getFormatted());
+			}});
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		}
+	}
+
+	//リアクション削除
+	@Override
+	public void onMessageReactionRemove(MessageReactionRemoveEvent e) {
+		try {
+			String guild_id = (e.getGuild() == null) ? "" : e.getGuild().getId();
+			BaseSystem.send_event("DISCORD", "MESSAGE_REACTION_REMOVE", new HashMap<String, Object>(){{
+				put("GUILD_ID", guild_id);
+				put("CHANNEL_ID", e.getChannel().getId());
+				put("MESSAGE_ID", e.getMessageId());
+				put("USER_ID", e.getUserId());
+				put("EMOJI", e.getEmoji().getFormatted());
 			}});
 		} catch (Exception ex) {
 			ex.printStackTrace();
