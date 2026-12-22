@@ -39,7 +39,7 @@ public class Ishitegawa {
 
 	public  static String dam_format() {
 		if (取得済み == false) {
-			return "石手川ダムの状況はまだ取得できていません。しばらくしてからもう一度お試しください。\n";
+			return "取得中です、お待ちください。\n";
 		}
 
 		StringBuilder sb = new StringBuilder();
