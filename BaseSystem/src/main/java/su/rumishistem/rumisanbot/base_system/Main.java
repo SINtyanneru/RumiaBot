@@ -286,8 +286,6 @@ public class Main {
 									text = text.trim();
 								}
 
-								System.out.println("Fluxer");
-
 								receive_message(ContentsSource.Fluxer, is_mention, new Message(
 									ContentsSource.Fluxer,
 									"!FX"+id+"::"+guild_id+"::"+channel_id,

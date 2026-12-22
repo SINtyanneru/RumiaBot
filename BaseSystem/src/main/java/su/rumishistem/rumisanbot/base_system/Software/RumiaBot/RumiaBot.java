@@ -29,7 +29,7 @@ public class RumiaBot {
 	 * るみあBOTが応答したのならばtrueを返す
 	 */
 	public boolean receive_message(boolean is_mention, ReceiveMessageEvent e) {
-		System.out.println("るみあBOT->" + e.get_message().text);
+		System.out.println("るみあBOT->" + e.get_message().source.name() + " / " + e.get_message().text);
 		//コマンド
 		if (e.get_message().text.startsWith(">")) {
 			String command = e.get_message().text.substring(1);
