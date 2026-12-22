@@ -187,6 +187,7 @@ public class BaseSystem {
 					API.create_reaction(note_id, reaction_id);
 					return;
 				}
+				break;
 			}
 
 			case "DISCORD": {
@@ -308,6 +309,7 @@ public class BaseSystem {
 						}
 					}
 				}
+				break;
 			}
 
 			case "FLUXER": {
