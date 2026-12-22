@@ -142,6 +142,7 @@ public class Main {
 								break;
 							}
 						}
+						break;
 					}
 
 					case "DISCORD": {
@@ -258,6 +259,7 @@ public class Main {
 								break;
 							}
 						}
+						break;
 					}
 
 					case "FLUXER": {
