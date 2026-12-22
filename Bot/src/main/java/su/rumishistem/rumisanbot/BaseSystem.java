@@ -33,6 +33,16 @@ public class BaseSystem {
 		Main.logger.print(SeverityLevel.Notice, "ﾍﾞｰｽｼｽﾃﾑを起動しています...");
 
 		ProcessBuilder pb = new ProcessBuilder(Main.JVM_PATH, "-jar", "./build/os.jar");
+
+		//SQL設定はBaseSystemへ環境変数で受け渡す（引数だとpsで見えてしまうため）
+		if (Config.SQL.host != null) {
+			pb.environment().put("RUMIABOT_SQL_HOST", Config.SQL.host);
+			pb.environment().put("RUMIABOT_SQL_PORT", Config.SQL.port);
+			pb.environment().put("RUMIABOT_SQL_DB", Config.SQL.db);
+			pb.environment().put("RUMIABOT_SQL_USER", Config.SQL.user);
+			pb.environment().put("RUMIABOT_SQL_PASSWORD", Config.SQL.password);
+		}
+
 		Process p = pb.start();
 
 		new Thread(new Runnable() {
