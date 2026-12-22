@@ -310,6 +310,34 @@ public class BaseSystem {
 				}
 			}
 
+			case "FLUXER": {
+				if (cmd[1].equals("MESSAGE")) {
+					switch (cmd[2]) {
+						//メッセージ送信（リプライ含む）
+						case "SEND": {
+							String guild_id = cmd[3];
+							String channel_id = cmd[4];
+							String text = new String(Base64.getDecoder().decode(cmd[5]), StandardCharsets.UTF_8);
+							String reply_id = null;
+							if (cmd[6].equals("null") == false) reply_id = cmd[6];
+							Bot.get_fluxer().send_message(guild_id, channel_id, text, reply_id);
+							return;
+						}
+
+						//リアクション
+						case "REACTION": {
+							String guild_id = cmd[3];
+							String channel_id = cmd[4];
+							String message_id = cmd[5];
+							String emoji = new String(Base64.getDecoder().decode(cmd[6]), StandardCharsets.UTF_8);
+							Bot.get_fluxer().reaction(guild_id, channel_id, message_id, emoji);
+							return;
+						}
+					}
+				}
+				break;
+			}
+
 			default:
 				send_basesystem("<"+cmd_id+"> 0x4000");
 				break;
